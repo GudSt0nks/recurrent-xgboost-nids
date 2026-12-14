@@ -1,0 +1,170 @@
+candidate split: fractions (0.7, 0.1, 0.2), order (stime, ltime, rng seed 0)
+
+=== Class and attack-category balance per split ===
+                          start                       end    flows  attacks  attack_rate
+split                                                                                   
+train 2015-01-22 11:49:37+00:00 2015-02-18 06:25:00+00:00  1778032   172731     0.097147
+val   2015-02-18 06:25:00+00:00 2015-02-18 08:22:37+00:00   254004    49453     0.194694
+test  2015-02-18 08:22:37+00:00 2015-02-18 12:21:08+00:00   508011    99099     0.195073
+-- flow counts per category
+split             train     val    test
+attack_cat                             
+Analysis           1658     341     678
+Backdoor           1283     344     702
+DoS                8392    2800    5161
+Exploits          25131    6544   12850
+Fuzzers           14118    3417    6711
+Generic          113591   33449   68441
+Normal          1605301  204551  408912
+Reconnaissance     7614    2309    4064
+Shellcode           848     223     440
+Worms                96      26      52
+-- share of the split's flows
+split             train      val     test
+attack_cat                               
+Analysis        0.00093  0.00134  0.00133
+Backdoor        0.00072  0.00135  0.00138
+DoS             0.00472  0.01102  0.01016
+Exploits        0.01413  0.02576  0.02529
+Fuzzers         0.00794  0.01345  0.01321
+Generic         0.06389  0.13169  0.13472
+Normal          0.90285  0.80531  0.80493
+Reconnaissance  0.00428  0.00909  0.00800
+Shellcode       0.00048  0.00088  0.00087
+Worms           0.00005  0.00010  0.00010
+-- share of the split's attacks (Normal left out)
+split            train     val    test
+attack_cat                            
+Analysis        0.0096  0.0069  0.0068
+Backdoor        0.0074  0.0070  0.0071
+DoS             0.0486  0.0566  0.0521
+Exploits        0.1455  0.1323  0.1297
+Fuzzers         0.0817  0.0691  0.0677
+Generic         0.6576  0.6764  0.6906
+Reconnaissance  0.0441  0.0467  0.0410
+Shellcode       0.0049  0.0045  0.0044
+Worms           0.0006  0.0005  0.0005
+-- flows per capture day
+split            train     val    test
+row_0                                 
+day1 (Jan 22)  1087203       0       0
+day2 (Feb 18)   690829  254004  508011
+-- attack rate per capture day
+split           train     val    test
+day1 (Jan 22)  0.0204     NaN     NaN
+day2 (Feb 18)  0.2179  0.1947  0.1951
+
+=== Time boundaries (overlap between splits) ===
+train/val: last train stime 2015-02-18 06:25:00+00:00, first val stime 2015-02-18 06:25:00+00:00
+  train flows with stime == first val stime: 13
+  train flows still running at the cut (ltime >= cut): 32 (attacks 1), max ltime 2015-02-18 06:25:43+00:00
+val/test: last val stime 2015-02-18 08:22:37+00:00, first test stime 2015-02-18 08:22:37+00:00
+  val flows with stime == first test stime: 37
+  val flows still running at the cut (ltime >= cut): 50 (attacks 24), max ltime 2015-02-18 08:23:17+00:00
+
+=== Source hosts per split ===
+val: 37 hosts, 0 not seen in train (0 flows)
+test: 38 hosts, 0 not seen in train (0 flows)
+hosts in all three splits: 35
+-- hosts in 175.45.176.0/24: flows and attack rate per split
+              flows               attack_rate                
+split         train    val   test       train     val    test
+srcip                                                        
+175.45.176.0  37963   4846  40190      0.8737  0.6236  0.9477
+175.45.176.1  76381   9464  42153      0.9247  0.8827  0.9234
+175.45.176.2  14988   4191  12847      0.6831  0.6519  0.7557
+175.45.176.3  65850  36950  15873      0.8914  0.9566  0.7797
+-- if the model just learned 'srcip in prefix': precision = prefix_attack_rate, recall = 1
+       attacks_from_prefix  attacks_total  normal_from_prefix  prefix_attack_rate
+split                                                                            
+train             172731.0       172731.0             22451.0            0.884974
+val                49453.0        49453.0              5998.0            0.891832
+test               99099.0        99099.0             11964.0            0.892277
+
+=== Exact duplicate feature vectors across splits ===
+feature columns compared: 41
+val: 0.0770 of flows have an identical vector in train (normal 0.0581, attack 0.1553)
+  ...of those, label differs from (some) train copy: 0.0090
+  duplicated attack flows by category: {'Generic': 6995, 'Reconnaissance': 529, 'Fuzzers': 136, 'Shellcode': 10, 'DoS': 5, 'Exploits': 4, 'Analysis': 0, 'Backdoor': 0, 'Worms': 0}
+test: 0.0854 of flows have an identical vector in train (normal 0.0609, attack 0.1865)
+  ...of those, label differs from (some) train copy: 0.0072
+  duplicated attack flows by category: {'Generic': 15966, 'Reconnaissance': 1048, 'Exploits': 516, 'DoS': 477, 'Fuzzers': 314, 'Analysis': 67, 'Backdoor': 67, 'Shellcode': 28, 'Worms': 0}
+
+=== Distribution shift train -> test (KS statistic per numeric feature) ===
+Computed separately for normal and attack flows, so a change in the
+attack rate alone does not show up as shift. 0 = same, 1 = disjoint.
+                  ks_normal  ks_attack  missing_train  missing_test
+is_ftp_login         0.9715     0.9586         0.3823        0.9844
+ct_ftp_cmd           0.9714     0.9586         0.3823        0.9844
+ct_flw_http_mthd     0.8732     0.7005         0.3611        0.9222
+ackdat               0.1910     0.0255         0.0000        0.0000
+sintpkt              0.1801     0.0623         0.0000        0.0000
+ct_dst_src_ltm       0.1766     0.1565         0.0000        0.0000
+dintpkt              0.1719     0.0265         0.0000        0.0000
+sttl                 0.1494     0.0093         0.0000        0.0000
+dmeansz              0.1430     0.0262         0.0000        0.0000
+dload                0.1413     0.0302         0.0000        0.0000
+dbytes               0.1372     0.0262         0.0000        0.0000
+sload                0.1368     0.0540         0.0000        0.0000
+dpkts                0.1360     0.0264         0.0000        0.0000
+dur                  0.1353     0.0609         0.0000        0.0000
+dttl                 0.1349     0.0264         0.0000        0.0000
+ct_dst_sport_ltm     0.1311     0.2197         0.0000        0.0000
+ct_src_dport_ltm     0.1301     0.1382         0.0000        0.0000
+tcprtt               0.1281     0.0257         0.0000        0.0000
+ct_srv_dst           0.1219     0.1570         0.0000        0.0000
+ct_srv_src           0.1178     0.1569         0.0000        0.0000
+synack               0.1145     0.0257         0.0000        0.0000
+djit                 0.1125     0.0264         0.0000        0.0000
+ct_dst_ltm           0.1123     0.1318         0.0000        0.0000
+ct_src_ltm           0.1106     0.1424         0.0000        0.0000
+spkts                0.1096     0.0215         0.0000        0.0000
+sbytes               0.1063     0.0340         0.0000        0.0000
+smeansz              0.1028     0.0243         0.0000        0.0000
+dloss                0.1007     0.0260         0.0000        0.0000
+stcpb                0.0975     0.0264         0.0000        0.0000
+dtcpb                0.0974     0.0264         0.0000        0.0000
+dwin                 0.0972     0.0263         0.0000        0.0000
+swin                 0.0960     0.0263         0.0000        0.0000
+sloss                0.0948     0.0262         0.0000        0.0000
+sjit                 0.0904     0.0218         0.0000        0.0000
+ct_state_ttl         0.0138     0.0254         0.0000        0.0000
+res_bdy_len          0.0070     0.0030         0.0000        0.0000
+trans_depth          0.0052     0.0074         0.0000        0.0000
+is_sm_ips_ports      0.0009     0.0000         0.0000        0.0000
+-- categorical features: share of top values per split (all flows)
+proto:
+split   train     val    test
+proto                        
+tcp    0.6272  0.5000  0.4977
+udp    0.3538  0.4717  0.4754
+unas   0.0050  0.0104  0.0092
+arp    0.0046  0.0022  0.0025
+ospf   0.0030  0.0029  0.0035
+sctp   0.0004  0.0009  0.0010
+service:
+split      train     val    test
+service                         
+-         0.5249  0.4142  0.4091
+dns       0.2658  0.4013  0.4078
+http      0.0827  0.0787  0.0771
+ftp-data  0.0520  0.0441  0.0435
+smtp      0.0334  0.0302  0.0288
+ftp       0.0205  0.0167  0.0165
+state:
+split   train     val    test
+state                        
+FIN    0.6202  0.4947  0.4926
+CON    0.2376  0.1862  0.1788
+INT    0.1384  0.3150  0.3235
+REQ    0.0033  0.0035  0.0045
+RST    0.0002  0.0003  0.0003
+ECO    0.0001  0.0002  0.0002
+-- sttl among normal flows per split (TTL is a known shortcut)
+split   train     val    test
+sttl                         
+0      0.0051  0.0028  0.0031
+31     0.9135  0.7798  0.7699
+60     0.0609  0.1838  0.1929
+62     0.0026  0.0047  0.0050
+254    0.0113  0.0246  0.0242
