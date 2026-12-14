@@ -1,0 +1,129 @@
+
+=== Overview ===
+flows: 2,540,047   attacks: 321,283   attack rate: 0.1265
+time range (UTC): 2015-01-22 11:49:37+00:00 .. 2015-02-18 12:21:09+00:00
+                  flows     share
+attack_cat                       
+Normal          2218764  0.873513
+Generic          215481  0.084833
+Exploits          44525  0.017529
+Fuzzers           24246  0.009545
+DoS               16353  0.006438
+Reconnaissance    13987  0.005507
+Analysis           2677  0.001054
+Backdoor           2329  0.000917
+Shellcode          1511  0.000595
+Worms               174  0.000069
+
+=== Capture sessions (gap > 3600s) ===
+                          start                       end    flows  attacks  attack_rate
+stime                                                                                   
+0     2015-01-22 11:49:37+00:00 2015-01-23 00:25:24+00:00  1087203    22215     0.020433
+1     2015-02-18 00:23:28+00:00 2015-02-18 12:21:08+00:00  1452844   299068     0.205850
+(hourly counts written to hourly_timeline.csv, 27 hours)
+                          first_stime                last_stime   flows  attacks
+source_file                                                                     
+1           2015-01-22 11:49:37+00:00 2015-01-22 19:44:02+00:00  700001    22215
+2           2015-01-22 19:43:15+00:00 2015-02-18 03:45:29+00:00  700001    52749
+3           2015-02-18 03:44:59+00:00 2015-02-18 09:00:09+00:00  700001   157425
+4           2015-02-18 08:59:44+00:00 2015-02-18 12:21:08+00:00  440044    88894
+
+=== Candidate 70/10/20 split by flow count (for discussion only) ===
+                           start                        end    flows attacks attack_rate
+train  2015-01-22 11:49:37+00:00  2015-02-18 06:25:00+00:00  1778032  172731    0.097147
+val    2015-02-18 06:25:00+00:00  2015-02-18 08:22:37+00:00   254005   49454    0.194697
+test   2015-02-18 08:22:37+00:00  2015-02-18 12:21:08+00:00   508010   99098    0.195071
+cut at 2015-02-18 06:25:00+00:00: 27 flows share that stime
+cut at 2015-02-18 08:22:37+00:00: 46 flows share that stime
+col_0             train     val    test
+attack_cat                             
+Analysis           1658     341     678
+Backdoor           1283     344     702
+DoS                8392    2800    5161
+Exploits          25131    6544   12850
+Fuzzers           14118    3417    6711
+Generic          113591   33450   68440
+Normal          1605301  204551  408912
+Reconnaissance     7614    2309    4064
+Shellcode           848     223     440
+Worms                96      26      52
+
+=== Source hosts ===
+distinct srcip: 43   with >=1 attack: 4
+attacks from 175.45.176.0/24: 321,283 of 321,283 (0.8883 attack rate inside the prefix)
+normal flows from 175.45.176.0/24: 40,413
+               flows  attacks  attack_rate
+srcip                                     
+175.45.176.1  127998   117908     0.921171
+175.45.176.3  118673   106418     0.896733
+175.45.176.0   82999    74279     0.894938
+175.45.176.2   32026    22678     0.708112
+attacks NOT from 175.45.176.0/24: 0
+flows per host (quantiles):
+count        43.000000
+mean      59070.860465
+std       81263.145191
+min           1.000000
+50%        3492.000000
+90%      197213.000000
+99%      197841.820000
+max      197959.000000
+
+=== Timestamps (relevant for causal context and tie-breaks) ===
+stime/ltime are whole seconds: True
+ltime < stime (inconsistent): 0
+ltime == stime: 0.7909 of flows
+flows sharing (srcip, stime) with another flow: 0.9479
+flows sharing (srcip, stime, ltime): 0.7962  <- order decided only by the seeded random tie-break
+  ...of those, attack flows: 0.1338
+
+=== Missing values by source file ===
+                sport   dsport  ct_flw_http_mthd  is_ftp_login  ct_ftp_cmd
+source_file                                                               
+1            0.000003  0.00001          0.000000      0.000000    0.000000
+2            0.000000  0.00000          0.407508      0.438625    0.438625
+3            0.000000  0.00000          0.937720      0.984897    0.984897
+4            0.000000  0.00000          0.923735      0.984929    0.984929
+attack rate among flows with / without missing ct_ftp_cmd:
+ct_ftp_cmd
+False    0.021708
+True     0.207838
+is_ftp_login values (documented as binary):
+is_ftp_login
+NaN    1429879
+0.0    1066593
+1.0      43389
+4.0        156
+2.0         30
+
+=== TTL values vs label (possible shortcut feature) ===
+-- sttl (10 most common values)
+        flows  attack_rate
+sttl                      
+31    1940700     0.000000
+254    331288     0.900027
+60     214255     0.000000
+62      29963     0.757701
+0       10448     0.035892
+1        4520     0.000000
+64       3625     0.000000
+29       2736     0.000000
+32       1602     0.000000
+63        526     0.001901
+-- dttl (10 most common values)
+        flows  attack_rate
+dttl                      
+29    1939967     0.000000
+0      506076     0.517410
+252     85234     0.684351
+60       4304     0.254414
+31       2405     0.000000
+30       1789     0.000000
+32        194     0.000000
+254        60     0.000000
+253        11     0.818182
+62          6     0.000000
+
+=== Duplicate feature vectors (ignoring IDs, ports, timestamps) ===
+flows whose feature vector appears more than once: 0.2360
+duplicate groups: 76,221, with conflicting labels: 453
