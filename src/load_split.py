@@ -1,8 +1,6 @@
 """Load the raw UNSW-NB15 CSVs (UNSW-NB15_1..4.csv) into one DataFrame.
 
-Only loading and cleaning lives here for now. No sorting, no splitting:
-the chronological split and tie-breaking are part of the method and get
-added once the design decisions in notes/decisions.md are made.
+Loading, cleaning, and the chronological split (split_flows).
 
 Cleaning done here (and nothing else):
   - column names from NUSW-NB15_features.csv, lowercased, spaces removed
@@ -12,8 +10,10 @@ Cleaning done here (and nothing else):
   - attack_cat: strip whitespace, "Backdoors" -> "Backdoor", NaN -> "Normal"
   - source_file (1..4): kept for diagnostics only, never a model feature
 """
+import json
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
@@ -21,6 +21,7 @@ CACHE_FILE = DATA_DIR / "flows_clean.pkl"
 
 STRING_COLUMNS = ["srcip", "dstip", "proto", "state", "service", "attack_cat"]
 PORT_COLUMNS = ["sport", "dsport"]
+SPLITS = ["train", "val", "test"]
 
 
 def column_names(data_dir=DATA_DIR):
@@ -96,6 +97,45 @@ def load_flows(data_dir=DATA_DIR, use_cache=True):
         return pd.read_pickle(cache)
     df = clean(read_raw(data_dir))
     df.to_pickle(cache)
+    return df
+
+
+def chronological_order(df, seed=0):
+    """Sort flows by stime, then ltime, then a seeded random number.
+
+    CSV row order is never used. The returned frame has a fresh 0..n-1 index,
+    so a row's position is its place in time.
+    """
+    rng = np.random.default_rng(seed)
+    df = df.assign(tiebreak=rng.random(len(df)))
+    df = df.sort_values(["stime", "ltime", "tiebreak"]).reset_index(drop=True)
+    return df.drop(columns="tiebreak")
+
+
+def split_flows(df, fractions=(0.7, 0.1, 0.2), seed=0, boundaries_file=None):
+    """Chronological train/val/test split by flow count.
+
+    Adds a categorical 'split' column. If boundaries_file is given, the first
+    and last stime of each part are saved there as UTC timestamps.
+    """
+    df = chronological_order(df, seed)
+    n = len(df)
+    n_train, n_val = int(fractions[0] * n), int(fractions[1] * n)
+    sizes = [n_train, n_val, n - n_train - n_val]
+    df["split"] = pd.Categorical(np.repeat(SPLITS, sizes), categories=SPLITS)
+
+    if boundaries_file is not None:
+        bounds = {}
+        for name in SPLITS:
+            part = df.stime[df.split == name]
+            bounds[name] = {
+                "first_stime_utc": str(pd.to_datetime(part.min(), unit="s", utc=True)),
+                "last_stime_utc": str(pd.to_datetime(part.max(), unit="s", utc=True)),
+                "flows": int(len(part)),
+            }
+        bounds["seed"] = seed
+        bounds["fractions"] = list(fractions)
+        Path(boundaries_file).write_text(json.dumps(bounds, indent=2))
     return df
 
 

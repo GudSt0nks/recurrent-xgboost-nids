@@ -1,4 +1,4 @@
-"""Host baselines (to be added) and dataset diagnostics for UNSW-NB15.
+"""No-learning host baselines (B0, B2, B3) and dataset diagnostics for UNSW-NB15.
 
 Diagnostics describe the data only. They train nothing and choose nothing.
 Run: python host_baselines.py diagnostics
@@ -11,8 +11,10 @@ Note: the "candidate split" section sorts by stime only to show what a
 import argparse
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
+from src.features import count_high_so_far, ewma_so_far
 from src.load_split import load_flows
 
 OUT_DIR = Path(__file__).resolve().parent / "results" / "diagnostics"
@@ -22,6 +24,26 @@ GAP_SECONDS = 3600  # a pause longer than this starts a new capture session
 # Columns that are never model inputs (IDs, timestamps, labels, bookkeeping).
 NON_FEATURES = ["srcip", "sport", "dstip", "dsport", "stime", "ltime",
                 "attack_cat", "label", "source_file"]
+
+
+def prefix_rule_scores(df):
+    """B0: 1 if srcip is in the known attacker /24, else 0. Uses the IP only
+    as a diagnostic of how much host identity alone explains."""
+    return df.srcip.astype(str).str.startswith(ATTACKER_PREFIX).to_numpy().astype(float)
+
+
+def sticky_scores(history, p1, k_alerts, threshold=0.5):
+    """B2: once a host has had k_alerts finished flows with p1 > threshold,
+    every later flow of that host scores 1; otherwise the flow keeps its p1."""
+    flagged = count_high_so_far(history, p1, threshold) >= k_alerts
+    return np.where(flagged, 1.0, p1)
+
+
+def ewma_scores(history, p1, alpha):
+    """B3: EWMA of p1 over the host's earlier finished flows, updated with the
+    current flow's own p1: alpha * p1_t + (1 - alpha) * EWMA_before_t."""
+    before = ewma_so_far(history, p1, alpha)
+    return np.where(np.isnan(before), p1, alpha * p1 + (1 - alpha) * before)
 
 
 def utc(seconds):

@@ -1,0 +1,77 @@
+[     3s] 38 flow features: ['proto', 'state', 'dur', 'sbytes', 'dbytes', 'sttl', 'dttl', 'sloss', 'dloss', 'service', 'sload', 'dload', 'spkts', 'dpkts', 'swin', 'dwin', 'stcpb', 'dtcpb', 'smeansz', 'dmeansz', 'trans_depth', 'res_bdy_len', 'sjit', 'djit', 'sintpkt', 'dintpkt', 'tcprtt', 'synack', 'ackdat', 'is_sm_ips_ports', 'ct_state_ttl', 'ct_srv_src', 'ct_srv_dst', 'ct_dst_ltm', 'ct_src_ltm', 'ct_src_dport_ltm', 'ct_dst_sport_ltm', 'ct_dst_src_ltm']
+  OOF block 2/5: trained on 355,607 flows
+  OOF block 3/5: trained on 711,214 flows
+  OOF block 4/5: trained on 1,066,820 flows
+  OOF block 5/5: trained on 1,422,426 flows
+[    80s] stage 1 done
+[    81s] B2: chose 5 (val PR-AUC 0.8918)
+[    81s] B3: chose 0.5 (val PR-AUC 0.9968)
+[   156s] stage 2 candidates done
+[   157s] M: chose 5 (val PR-AUC 0.9982)
+[   209s] controls done
+variant: all_features   seed 0   OOF blocks m=5
+flow features (38): proto, state, dur, sbytes, dbytes, sttl, dttl, sloss, dloss, service, sload, dload, spkts, dpkts, swin, dwin, stcpb, dtcpb, smeansz, dmeansz, trans_depth, res_bdy_len, sjit, djit, sintpkt, dintpkt, tcprtt, synack, ackdat, is_sm_ips_ports, ct_state_ttl, ct_srv_src, ct_srv_dst, ct_dst_ltm, ct_src_ltm, ct_src_dport_ltm, ct_dst_sport_ltm, ct_dst_src_ltm
+chosen on validation: {"B2 k_alerts": 5.0, "B3 alpha": 0.5, "M k": 5.0}
+stage 2 trained on 1,422,425 flows (OOF blocks 2..5)
+test flows without an exact duplicate in train: 464,240 of 508,011
+
+=== Metrics (thresholds for @FPR from validation normals) ===
+              model                    subset  pr_auc_val  pr_auc  roc_auc  tpr@0.01  fpr@0.01  false_alerts@0.01  precision@0.01  tpr@0.001  fpr@0.001  false_alerts@0.001  precision@0.001
+     B0 prefix rule                  all test      0.8918  0.8923   0.9854    0.0000    0.0000                  0          0.0000     0.0000     0.0000                   0           0.0000
+     B0 prefix rule test w/o train duplicates      0.8918  0.8739   0.9849    0.0000    0.0000                  0          0.0000     0.0000     0.0000                   0           0.0000
+  B1 global XGBoost                  all test      0.9981  0.9981   0.9995    0.9849    0.0109               4447          0.9564     0.9407     0.0011                 430           0.9954
+  B1 global XGBoost test w/o train duplicates      0.9981  0.9974   0.9994    0.9815    0.0110               4227          0.9492     0.9302     0.0011                 430           0.9943
+     B2 sticky host                  all test      0.8918  0.8923   0.9854    0.0000    0.0000                  0          0.0000     0.0000     0.0000                   0           0.0000
+     B2 sticky host test w/o train duplicates      0.8918  0.8739   0.9849    0.0000    0.0000                  0          0.0000     0.0000     0.0000                   0           0.0000
+       B3 host EWMA                  all test      0.9968  0.9971   0.9993    0.9797    0.0101               4148          0.9590     0.8969     0.0013                 532           0.9941
+       B3 host EWMA test w/o train duplicates      0.9968  0.9960   0.9992    0.9758    0.0103               3965          0.9520     0.8863     0.0014                 527           0.9927
+          M stage 2                  all test      0.9982  0.9981   0.9995    0.9849    0.0111               4548          0.9555     0.9459     0.0014                 574           0.9939
+          M stage 2 test w/o train duplicates      0.9982  0.9974   0.9994    0.9819    0.0114               4362          0.9477     0.9365     0.0015                 570           0.9925
+C1 shuffled context                  all test      0.9981  0.9981   0.9995    0.9849    0.0110               4513          0.9558     0.9397     0.0009                 383           0.9959
+C1 shuffled context test w/o train duplicates      0.9981  0.9974   0.9994    0.9818    0.0112               4306          0.9483     0.9290     0.0010                 383           0.9949
+  C2 oracle context                  all test      0.9990  0.9988   0.9997    0.9930    0.0111               4531          0.9560     0.9556     0.0013                 524           0.9945
+  C2 oracle context test w/o train duplicates      0.9990  0.9983   0.9996    0.9916    0.0115               4394          0.9478     0.9475     0.0013                 513           0.9933
+
+=== Recall per attack category at val-chosen FPR 1% threshold ===
+                B0 prefix rule  B1 global XGBoost  B2 sticky host  B3 host EWMA  M stage 2  C1 shuffled context  C2 oracle context
+Analysis                   0.0              0.861             0.0         0.850      0.860                0.857              0.919
+Backdoor                   0.0              1.000             0.0         1.000      0.999                1.000              1.000
+DoS                        0.0              0.998             0.0         0.996      0.998                0.998              0.997
+Exploits                   0.0              0.992             0.0         0.990      0.994                0.994              0.995
+Fuzzers                    0.0              0.810             0.0         0.741      0.806                0.807              0.918
+Generic                    0.0              1.000             0.0         1.000      1.000                1.000              1.000
+Normal                     0.0              0.011             0.0         0.010      0.011                0.011              0.011
+Reconnaissance             0.0              1.000             0.0         0.998      1.000                1.000              1.000
+Shellcode                  0.0              0.995             0.0         0.984      0.991                0.989              0.991
+Worms                      0.0              1.000             0.0         1.000      0.981                0.981              1.000
+
+=== Validation selection ===
+model  setting  pr_auc_val
+   B2      1.0      0.5321
+   B2      5.0      0.8918
+   B2     20.0      0.8918
+   B3      0.1      0.9937
+   B3      0.3      0.9953
+   B3      0.5      0.9968
+    M      5.0      0.9982
+    M     20.0      0.9981
+    M    100.0      0.9981
+
+=== Stage 2 (k=5) feature importance, share of total gain, top 15 ===
+ctx_max             0.4496
+ctx_mean            0.2933
+ct_state_ttl        0.0944
+sttl                0.0540
+service             0.0168
+synack              0.0133
+ct_srv_dst          0.0070
+proto               0.0068
+swin                0.0067
+state               0.0062
+dbytes              0.0055
+sbytes              0.0054
+ctx_n_high          0.0052
+dttl                0.0049
+ct_dst_sport_ltm    0.0047
+context features' total share: 0.7492
+[   217s] written to C:\Users\sanan\Desktop\W\recurrent-xgboost-nids\results\main\all_features
