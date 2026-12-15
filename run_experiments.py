@@ -116,9 +116,18 @@ def main():
     importance = (importance / importance.sum()).sort_values(ascending=False)
 
     shuffled = shuffle_within(df, p1, seed=args.seed + 1)
-    scores["C1 shuffled context"] = run_stage2(shuffled, k)[1]
-    scores["C2 oracle context"] = run_stage2(y.astype(float), k)[1]
+    c1_model, scores["C1 shuffled context"] = run_stage2(shuffled, k)
+    c2_model, scores["C2 oracle context"] = run_stage2(y.astype(float), k)
     log("controls done")
+
+    # Trained models. B0, B2 and B3 are rules, so have no file.
+    model_dir = ROOT / "models" / variant
+    model_dir.mkdir(parents=True, exist_ok=True)
+    for name, model in {"B1_global_xgboost": final, "M_stage2": fits[k][0],
+                        "C1_shuffled_context": c1_model,
+                        "C2_oracle_context": c2_model}.items():
+        model.save_model(model_dir / f"{name}.ubj")
+    log(f"models saved to {model_dir}")
 
     # Evaluation on test (once).
     y_val, y_test = y[rows["val"]], y[rows["test"]]
